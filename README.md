@@ -1,8 +1,18 @@
 # Two Minutes from Home — demo funnel
 
-Public demo: **https://reek26.github.io/two-minutes-from-home/**
+Public demo (once Pages is on): **https://reek26.github.io/two-minutes-from-home/**
 
 Demo only. No charge. No Gumroad. No Stripe. No WordPress yet.
+
+## Turn on GitHub Pages (one click)
+
+This token cannot create the Pages site (needs repo admin). After that one setting, every push deploys.
+
+1. Open [Settings → Pages](https://github.com/Reek26/two-minutes-from-home/settings/pages)
+2. Build and deployment → Source → **GitHub Actions**
+3. Re-run **Deploy GitHub Pages** (Actions tab) or push any commit
+
+Until then, serve the branch locally: `python3 -m http.server 8080` and open `index.html`.
 
 ## Reviewer path
 
