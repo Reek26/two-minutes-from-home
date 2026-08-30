@@ -2,7 +2,7 @@ name: Deploy GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, cursor/demo-funnel-51ba]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Enable Pages (GitHub Actions source)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow \
+            || gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow \
+            || true
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

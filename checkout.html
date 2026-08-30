@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Checkout — Two Minutes from Home</title>
-  <meta name="description" content="Checkout for Two Minutes from Home, $4.99. Optional 72-Hour Tornado Plan, $7.">
+  <meta name="description" content="Demo checkout for Two Minutes from Home, $4.99. Optional 72-Hour Tornado Plan, $7.">
   <link rel="stylesheet" href="css/funnel.css">
-  <link rel="stylesheet" href="css/inline-art.css">
 </head>
 <body class="funnel-page" data-page="checkout">
+  <div class="demo-banner">Demo only · no charge · <span>This button does not bill a card.</span></div>
+
   <div class="funnel-top">
     <a class="wordmark" href="index.html">Two Minutes from Home</a>
     <div class="steps">
       <span class="on">Book</span>
-      <span>Audio</span>
-      <span>Prep</span>
+      <span>Print</span>
+      <span>Done</span>
     </div>
   </div>
 
@@ -24,14 +25,14 @@
       <h1 style="font-family:var(--font-display);font-weight:400;font-size:clamp(1.8rem,4vw,2.4rem);margin:0 0 1.4rem;">The ebook. Then the plan, if you want it.</h1>
 
       <div class="order">
-        <img class="order-cover" src="assets/cover.jpg" width="660" height="1020" alt="Two Minutes from Home cover">
+        <img class="order-cover" src="assets/cover.jpg" width="1024" height="1536" alt="Two Minutes from Home cover">
         <div>
           <div class="line">
             <span>Two Minutes from Home — ebook</span>
             <span>$4.99</span>
           </div>
           <div class="line" id="bump-line" hidden>
-            <span>72-Hour Tornado Plan — PDF</span>
+            <span>72-Hour Tornado Plan — digital</span>
             <span>$7.00</span>
           </div>
           <div class="total">
@@ -43,21 +44,21 @@
             <input type="checkbox" id="bump" name="bump">
             <span>
               <strong>Add the 72-Hour Tornado Plan — $7</strong>
-              <p>Printable family checklist. Sirens, shelter, pets, water, power, go-bag. Fill it once. Put it on the fridge. Practical. Not a panic sheet.</p>
+              <p>Digital family checklist. Sirens, shelter, pets, water, power, go-bag. Fill it once. Put it on the fridge. Practical. Not a panic sheet.</p>
             </span>
           </label>
 
-          <button class="btn btn-lg btn-block" type="button" id="complete-order">Complete order — demo</button>
+          <button class="btn btn-lg btn-block" type="button" id="complete-order">Complete order — demo, no charge</button>
           <p class="paypal-note">
-            Demo path: no charge. Walk the funnel, then replace the PayPal placeholder.<br>
-            PAYPAL_EMAIL=<code>evinternetholdings@gmail.com</code>
+            Demo path. No Gumroad. No Stripe. No card is charged.<br>
+            After this screen you will be offered print. You can decline.
           </p>
         </div>
       </div>
     </div>
   </main>
 
-  <footer class="site-footer">Secure checkout placeholder · PayPal buy-now ready in the source</footer>
+  <footer class="site-footer">Demo checkout · no payment processor</footer>
   <script src="js/funnel.js"></script>
 </body>
 </html>
