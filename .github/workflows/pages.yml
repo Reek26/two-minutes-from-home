@@ -32,18 +32,22 @@ jobs:
           test -f emails.html
           test -f assets/cover.jpg
           test -f .nojekyll
-          grep -q "How to stop saying it never lands here" index.html
-          grep -q "For people who still treat sirens as background noise" index.html
-          grep -q "Get the night. \$4.99" index.html
-          grep -q "Yes, add the 72-Hour Tornado Plan for \$7" checkout.html
-          grep -q "How to keep the plan in your hands, without hunting a PDF when the power is out" upsell-print-plan.html
-          grep -q "How to keep the night on the shelf, without hoping you will reopen the ebook" upsell-print-memoir.html
+          grep -q "A true story. Ebook. \$4.99" index.html
+          grep -q "Two minutes from home." index.html
+          grep -q "The sirens had been background noise. Then the sky went black." index.html
+          grep -q "Get the ebook. \$4.99" index.html
+          grep -q "The two minutes before I reached my own driveway" index.html
+          if grep -q "How to " index.html; then echo "How-to voice leaked"; exit 1; fi
+          grep -q "\$4.99 for the night." checkout.html
+          grep -q "Add the 72-Hour Tornado Plan. \$7" checkout.html
+          grep -q "Don't leave this as a file." upsell-print-plan.html
+          grep -q "Get the book you can hold." upsell-print-memoir.html
           grep -q "This is the only chance you get this deal today." downsell-print-plan.html
           grep -q "This is the only chance you get this deal today." downsell-print-memoir.html
           grep -q "Offer expires when you leave this page." downsell-print-plan.html
-          grep -q "The one rule before the next siren" emails.html
-          grep -q "The \$7 sheet that belongs on your fridge" emails.html
+          grep -q "You have the night." thanks.html
           grep -q "Preview the 5 emails" thanks.html
+          ! grep -E "so that|which means" index.html checkout.html upsell-print-plan.html upsell-print-memoir.html emails.html
           echo "Demo files OK"
 
   deploy:

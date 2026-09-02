@@ -6,7 +6,7 @@
 
   var KEY = "tmh_order";
   var SHARE =
-    "How to stop saying it never lands here. Temple, May 22, 2024. $4.99.";
+    "Two minutes from home. Temple, May 22, 2024. $4.99.";
 
   var PRICES = {
     ebook: 4.99,

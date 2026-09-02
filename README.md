@@ -16,7 +16,7 @@ Until then, serve the branch locally: `python3 -m http.server 8080` and open `in
 
 ## Reviewer path
 
-1. [Sales](index.html) → Get the night. $4.99
+1. [Sales](index.html) → Get the ebook. $4.99
 2. [Checkout](checkout.html) — leave the $7 digital plan unchecked
 3. Decline the printed 72-Hour Plan
 4. See the today-only downsell (`This is the only chance you get this deal today.`)
