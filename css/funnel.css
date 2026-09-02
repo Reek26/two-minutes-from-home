@@ -140,10 +140,10 @@ a:hover { color: var(--accent-hot); }
   min-height: 100svh;
   display: grid;
   align-items: end;
-  padding: 6.5rem var(--pad) 5.5rem;
+  padding: 7.5rem var(--pad) 5.5rem;
   background:
-    linear-gradient(180deg, rgba(7,8,11,0.35) 0%, rgba(7,8,11,0.15) 40%, rgba(7,8,11,0.78) 100%),
-    url("../assets/hero.jpg") center 40% / cover no-repeat;
+    linear-gradient(180deg, rgba(7,8,11,0.42) 0%, rgba(7,8,11,0.22) 38%, rgba(7,8,11,0.88) 100%),
+    url("../assets/cover.jpg") center 42% / cover no-repeat;
 }
 .hero-grid {
   width: min(1120px, 100%);
@@ -555,3 +555,158 @@ a:hover { color: var(--accent-hot); }
   html { scroll-behavior: auto; }
   .btn, .buybar { transition: none; }
 }
+
+/* Demo banner — always visible */
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #c9a04a;
+  color: #1a1408;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.55rem var(--pad);
+}
+.demo-banner span { font-weight: 600; letter-spacing: 0.04em; text-transform: none; }
+body.funnel-page { padding-top: 0; }
+.site-header { top: 2.1rem; }
+
+/* Supporting hero line */
+.hero-support {
+  max-width: 34rem;
+  margin: 0 0 0.2rem;
+  color: var(--cream);
+  font-size: clamp(1rem, 2.2vw, 1.12rem);
+}
+
+/* Damage grid — 2x3 official NWS DAT photos */
+.damage-lead {
+  max-width: 40rem;
+  font-size: 1.12rem;
+  margin: 0 0 1.4rem;
+}
+.damage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+@media (min-width: 800px) {
+  .damage-grid { grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+}
+.damage-grid a {
+  display: block;
+  text-decoration: none;
+}
+.damage-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+  background: var(--bg-card);
+}
+.photo-credit {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Downsell */
+.downsell-kicker {
+  font-family: var(--font-ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--accent);
+  margin: 0 0 0.8rem;
+}
+.expire-note {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.was-price {
+  color: var(--muted);
+  text-decoration: line-through;
+  margin-right: 0.45rem;
+}
+.ship-line {
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--cream-dim);
+  margin: 0.35rem 0 1.1rem;
+}
+.lulu-note {
+  margin: 1.1rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  font-size: 0.95rem;
+  color: var(--cream-dim);
+}
+.offer-price {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  line-height: 1;
+  margin: 0.4rem 0 0.2rem;
+}
+
+/* Email preview */
+.email-list { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.email-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  padding: 1.15rem 1.2rem;
+}
+.email-card h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  margin: 0 0 0.35rem;
+}
+.email-meta {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.7rem;
+}
+.email-card p { margin: 0 0 0.7rem; color: var(--cream-dim); }
+.email-card p:last-child { margin-bottom: 0; }
+
+/* Parked offers */
+.parked-box {
+  max-width: 36rem;
+  margin: 2rem auto;
+  padding: 1.4rem 1.3rem;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg-elev);
+  text-align: center;
+}
+
+/* Recap extras */
+.recap-note {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.tips-box {
+  margin: 1.4rem 0;
+  padding: 1.15rem 1.2rem;
+  border: 1px solid var(--accent);
+  background: var(--bump-bg);
+}
+.tips-box h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.4rem;
+  margin: 0 0 0.55rem;
+}
+
+.hero-copy h1 + .sub { margin-bottom: 1rem; }

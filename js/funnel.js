@@ -1,21 +1,24 @@
-/* Two Minutes from Home — demo funnel flow.
-   Persist choices in localStorage + query params.
-   Live PayPal is a placeholder (see README). */
+/* Two Minutes from Home — demo funnel.
+   Click-through only. No payments. No Gumroad. No Stripe. */
 
 (function () {
   "use strict";
 
   var KEY = "tmh_order";
-  var PAYPAL_EMAIL = "evinternetholdings@gmail.com";
   var SHARE =
-    "Two minutes from home. Temple, May 22, 2024. Short true story. $4.99.";
+    "Two minutes from home. Temple, May 22, 2024. $4.99.";
 
   var PRICES = {
     ebook: 4.99,
     bump: 7,
-    audio: 14,
-    prep: 9,
+    printPlan: 19.99,
+    printPlanDown: 16.99,
+    printMemoir: 19.99,
+    printMemoirDown: 16.99,
+    ship: 5.99,
   };
+
+  var FLAGS = ["ebook", "bump", "printPlan", "printPlanDown", "printMemoir", "printMemoirDown"];
 
   function params() {
     return new URLSearchParams(window.location.search);
@@ -36,15 +39,18 @@
   function getOrder() {
     var o = readStore();
     var q = params();
-    ["ebook", "bump", "audio", "prep"].forEach(function (k) {
+    FLAGS.forEach(function (k) {
       if (q.has(k)) o[k] = flag(q.get(k));
     });
-    if (q.get("demo") === "1") o.demo = true;
+    o.demo = true;
+    o.ebook = true;
     return o;
   }
 
   function saveOrder(partial) {
     var o = Object.assign({}, getOrder(), partial);
+    o.demo = true;
+    o.ebook = true;
     localStorage.setItem(KEY, JSON.stringify(o));
     return o;
   }
@@ -53,7 +59,7 @@
     var o = Object.assign({}, getOrder(), extra || {});
     var p = new URLSearchParams();
     p.set("demo", "1");
-    ["ebook", "bump", "audio", "prep"].forEach(function (k) {
+    FLAGS.forEach(function (k) {
       if (o[k]) p.set(k, "1");
       else if (o[k] === false) p.set(k, "0");
     });
@@ -69,12 +75,35 @@
     return "$" + Number(n).toFixed(2);
   }
 
+  function printPlanPrice(o) {
+    if (o.printPlanDown) return PRICES.printPlanDown;
+    if (o.printPlan) return PRICES.printPlan;
+    return 0;
+  }
+
+  function printMemoirPrice(o) {
+    if (o.printMemoirDown) return PRICES.printMemoirDown;
+    if (o.printMemoir) return PRICES.printMemoir;
+    return 0;
+  }
+
+  function hasPrint(o) {
+    return !!(o.printPlan || o.printPlanDown || o.printMemoir || o.printMemoirDown);
+  }
+
+  function shipCount(o) {
+    var n = 0;
+    if (o.printPlan || o.printPlanDown) n += 1;
+    if (o.printMemoir || o.printMemoirDown) n += 1;
+    return n;
+  }
+
   function totalOf(o) {
-    var t = 0;
-    if (o.ebook) t += PRICES.ebook;
+    var t = PRICES.ebook;
     if (o.bump) t += PRICES.bump;
-    if (o.audio) t += PRICES.audio;
-    if (o.prep) t += PRICES.prep;
+    t += printPlanPrice(o);
+    t += printMemoirPrice(o);
+    t += shipCount(o) * PRICES.ship;
     return t;
   }
 
@@ -86,11 +115,14 @@
     if (el) el.addEventListener(ev, fn);
   }
 
-  /* ----- sales page sticky bar ----- */
   function initSales() {
     var bar = $("#buybar");
     var trigger = $("#hero-cta");
     if (!bar || !trigger) return;
+    if (!("IntersectionObserver" in window)) {
+      bar.classList.add("is-on");
+      return;
+    }
     var io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (e) {
@@ -102,20 +134,26 @@
     io.observe(trigger);
   }
 
-  /* ----- checkout ----- */
   function initCheckout() {
     var bump = $("#bump");
     var totalEl = $("#order-total");
     var bumpLine = $("#bump-line");
     if (!bump) return;
 
-    saveOrder({ ebook: true, demo: true });
+    saveOrder({
+      ebook: true,
+      demo: true,
+      printPlan: false,
+      printPlanDown: false,
+      printMemoir: false,
+      printMemoirDown: false,
+    });
 
     function sync() {
-      var on = bump.checked;
-      saveOrder({ ebook: true, bump: on });
-      if (bumpLine) bumpLine.hidden = !on;
-      if (totalEl) totalEl.textContent = money(PRICES.ebook + (on ? PRICES.bump : 0));
+      var onBump = bump.checked;
+      saveOrder({ ebook: true, bump: onBump });
+      if (bumpLine) bumpLine.hidden = !onBump;
+      if (totalEl) totalEl.textContent = money(PRICES.ebook + (onBump ? PRICES.bump : 0));
     }
 
     on(bump, "change", sync);
@@ -125,67 +163,92 @@
 
     on($("#complete-order"), "click", function (e) {
       e.preventDefault();
-      go("upsell-audio.html", { ebook: true, bump: bump.checked });
+      go("upsell-print-plan.html", { ebook: true, bump: bump.checked });
     });
   }
 
-  /* ----- upsells ----- */
-  function initAudio() {
-    on($("#accept-audio"), "click", function (e) {
+  function initPrintPlan() {
+    on($("#accept-print-plan"), "click", function (e) {
       e.preventDefault();
-      go("upsell-prep.html", { audio: true });
+      go("upsell-print-memoir.html", { printPlan: true, printPlanDown: false });
     });
-    on($("#decline-audio"), "click", function (e) {
+    on($("#decline-print-plan"), "click", function (e) {
       e.preventDefault();
-      go("upsell-prep.html", { audio: false });
-    });
-  }
-
-  function initPrep() {
-    on($("#accept-prep"), "click", function (e) {
-      e.preventDefault();
-      go("thanks.html", { prep: true });
-    });
-    on($("#decline-prep"), "click", function (e) {
-      e.preventDefault();
-      go("thanks.html", { prep: false });
+      go("downsell-print-plan.html", { printPlan: false, printPlanDown: false });
     });
   }
 
-  /* ----- thanks ----- */
+  function initDownsellPlan() {
+    on($("#accept-downsell-plan"), "click", function (e) {
+      e.preventDefault();
+      go("upsell-print-memoir.html", { printPlan: false, printPlanDown: true });
+    });
+    on($("#decline-downsell-plan"), "click", function (e) {
+      e.preventDefault();
+      go("upsell-print-memoir.html", { printPlan: false, printPlanDown: false });
+    });
+  }
+
+  function initPrintMemoir() {
+    on($("#accept-print-memoir"), "click", function (e) {
+      e.preventDefault();
+      go("thanks.html", { printMemoir: true, printMemoirDown: false });
+    });
+    on($("#decline-print-memoir"), "click", function (e) {
+      e.preventDefault();
+      go("downsell-print-memoir.html", { printMemoir: false, printMemoirDown: false });
+    });
+  }
+
+  function initDownsellMemoir() {
+    on($("#accept-downsell-memoir"), "click", function (e) {
+      e.preventDefault();
+      go("thanks.html", { printMemoir: false, printMemoirDown: true });
+    });
+    on($("#decline-downsell-memoir"), "click", function (e) {
+      e.preventDefault();
+      go("thanks.html", { printMemoir: false, printMemoirDown: false });
+    });
+  }
+
+  function addLine(box, name, price) {
+    var div = document.createElement("div");
+    div.className = "line";
+    div.innerHTML = "<span></span><span></span>";
+    div.children[0].textContent = name;
+    div.children[1].textContent = money(price);
+    box.appendChild(div);
+  }
+
   function initThanks() {
     var box = $("#recap-lines");
     if (!box) return;
     var o = saveOrder({ ebook: true });
-    var rows = [{ name: "Two Minutes from Home — ebook", price: PRICES.ebook }];
-    if (o.bump) rows.push({ name: "72-Hour Tornado Plan — PDF", price: PRICES.bump });
-    if (o.audio) rows.push({ name: "Cinematic audiobook (when finished)", price: PRICES.audio });
-    if (o.prep) rows.push({ name: "Founding reader — next book", price: PRICES.prep });
 
     box.innerHTML = "";
-    rows.forEach(function (r) {
-      var div = document.createElement("div");
-      div.className = "line";
-      div.innerHTML =
-        "<span></span><span></span>";
-      div.children[0].textContent = r.name;
-      div.children[1].textContent = money(r.price);
-      box.appendChild(div);
-    });
+    addLine(box, "Two Minutes from Home — ebook", PRICES.ebook);
+    if (o.bump) addLine(box, "72-Hour Tornado Plan — digital", PRICES.bump);
+    if (o.printPlan) addLine(box, "72-Hour Tornado Plan — print", PRICES.printPlan);
+    if (o.printPlanDown) addLine(box, "72-Hour Tornado Plan — print (today-only)", PRICES.printPlanDown);
+    if (o.printMemoir) addLine(box, "Two Minutes from Home — print", PRICES.printMemoir);
+    if (o.printMemoirDown) addLine(box, "Two Minutes from Home — print (today-only)", PRICES.printMemoirDown);
+    var ships = shipCount(o);
+    if (ships) addLine(box, "US Mail × " + ships, ships * PRICES.ship);
+
     var tot = document.createElement("div");
     tot.className = "total";
-    tot.innerHTML = "<span>Total</span><span></span>";
+    tot.innerHTML = "<span>Total (demo, not charged)</span><span></span>";
     tot.children[1].textContent = money(totalOf(o));
     box.appendChild(tot);
+
+    var lulu = $("#lulu-note");
+    if (lulu) lulu.hidden = !hasPrint(o);
 
     var dl = $("#bump-download");
     if (dl) dl.hidden = !o.bump;
 
-    var audioNote = $("#audio-note");
-    if (audioNote) audioNote.hidden = !o.audio;
-
-    var prepNote = $("#prep-note");
-    if (prepNote) prepNote.hidden = !o.prep;
+    var tips = $("#email-sequence");
+    if (tips) tips.hidden = !!o.bump;
 
     var share = $("#share-line");
     if (share) share.value = SHARE;
@@ -202,7 +265,9 @@
         navigator.clipboard.writeText(SHARE).then(done).catch(done);
       } else if (share) {
         share.select();
-        try { document.execCommand("copy"); } catch (e) {}
+        try {
+          document.execCommand("copy");
+        } catch (e) {}
         done();
       }
     });
@@ -212,13 +277,14 @@
     var page = document.body.getAttribute("data-page");
     if (page === "sales") initSales();
     if (page === "checkout") initCheckout();
-    if (page === "audio") initAudio();
-    if (page === "prep") initPrep();
+    if (page === "print-plan") initPrintPlan();
+    if (page === "downsell-plan") initDownsellPlan();
+    if (page === "print-memoir") initPrintMemoir();
+    if (page === "downsell-memoir") initDownsellMemoir();
     if (page === "thanks") initThanks();
   });
 
   window.TMH = {
-    PAYPAL_EMAIL: PAYPAL_EMAIL,
     getOrder: getOrder,
     saveOrder: saveOrder,
     go: go,

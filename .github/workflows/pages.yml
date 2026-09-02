@@ -2,7 +2,7 @@ name: Deploy GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, cursor/demo-funnel-51ba]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check demo files
+        run: |
+          set -e
+          test -f index.html
+          test -f checkout.html
+          test -f upsell-print-plan.html
+          test -f downsell-print-plan.html
+          test -f upsell-print-memoir.html
+          test -f downsell-print-memoir.html
+          test -f thanks.html
+          test -f emails.html
+          test -f assets/cover.jpg
+          test -f .nojekyll
+          grep -q "A true story. Ebook. \$4.99" index.html
+          grep -q "Two minutes from home." index.html
+          grep -q "The sirens had been background noise. Then the sky went black." index.html
+          grep -q "Get the ebook. \$4.99" index.html
+          grep -q "The two minutes before I reached my own driveway" index.html
+          if grep -q "How to " index.html; then echo "How-to voice leaked"; exit 1; fi
+          grep -q "\$4.99 for the night." checkout.html
+          grep -q "Add the 72-Hour Tornado Plan. \$7" checkout.html
+          grep -q "Don't leave this as a file." upsell-print-plan.html
+          grep -q "Get the book you can hold." upsell-print-memoir.html
+          grep -q "This is the only chance you get this deal today." downsell-print-plan.html
+          grep -q "This is the only chance you get this deal today." downsell-print-memoir.html
+          grep -q "Offer expires when you leave this page." downsell-print-plan.html
+          grep -q "You have the night." thanks.html
+          grep -q "Preview the 5 emails" thanks.html
+          ! grep -E "so that|which means" index.html checkout.html upsell-print-plan.html upsell-print-memoir.html emails.html
+          echo "Demo files OK"
+
   deploy:
+    needs: verify
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -24,11 +60,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Configure Pages
+        id: conf
+        continue-on-error: true
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload artifact
+        if: steps.conf.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
       - name: Deploy to GitHub Pages
+        if: steps.conf.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Pages not enabled yet
+        if: steps.conf.outcome != 'success'
+        run: |
+          echo "Pages is not enabled on this repo yet. A repo admin can turn it on in"
+          echo "Settings → Pages → Source: GitHub Actions, then re-run this workflow."
+          echo "Intended URL: https://reek26.github.io/two-minutes-from-home/"
