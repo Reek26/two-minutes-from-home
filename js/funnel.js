@@ -6,7 +6,7 @@
 
   var KEY = "tmh_order";
   var SHARE =
-    "Two minutes from home. Temple, May 22, 2024. Short true story. $4.99.";
+    "How to stop saying it never lands here. Temple, May 22, 2024. $4.99.";
 
   var PRICES = {
     ebook: 4.99,
